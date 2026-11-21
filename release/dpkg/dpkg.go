@@ -171,22 +171,20 @@ fi
 #   upgrade: $2(old version), after upgrade
 echo "--- postrm"
 
-if [ "$1" = "remove" -o "$1" = "purge" ]; then
+# purge 时 dpkg 会先后以 remove、purge 各调用一次，卸载动作只能放在 remove
+if [ "$1" = "remove" ]; then
     rm -f ${{CmdFile}}
     rm -f /etc/bash_completion.d/${{Appname}}
     if [ -d /run/systemd/system ]; then
-	    systemctl disable ally-wakeup
+        systemctl disable ally-wakeup || :
         rm -f /lib/systemd/system/ally-wakeup.service
         systemctl daemon-reload
     else
         update-rc.d -f ally-wakeup remove
         rm -f /etc/init.d/ally-wakeup
     fi
-	if [ "$1" = "purge" ]; then
-        rm -rf ${{LogDir}} ${{DataDir}}
-	fi
-else
-    :
+elif [ "$1" = "purge" ]; then
+    rm -rf ${{LogDir}} ${{DataDir}}
 fi
 
 `)
