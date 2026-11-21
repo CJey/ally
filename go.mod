@@ -1,17 +1,17 @@
 module github.com/cjey/ally
 
-go 1.27.3
+go 1.27.4
 
 require (
-	github.com/cjey/debpkg v1.0.6
-	github.com/gofrs/flock v0.13.1
+	github.com/cjey/debpkg v1.0.7
+	github.com/gofrs/flock v0.13.2
 	github.com/google/rpmpack v0.7.1
 	github.com/google/uuid v1.6.0
-	github.com/jedib0t/go-pretty/v6 v6.8.3
+	github.com/jedib0t/go-pretty/v6 v6.9.2
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51
 	github.com/patrickmn/go-cache v2.1.0+incompatible
 	github.com/spf13/cobra v1.10.2
-	golang.org/x/sys v0.49.0
+	golang.org/x/sys v0.50.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 )
