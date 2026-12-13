@@ -58,12 +58,8 @@ func DefineFlags(cmd *cobra.Command) {
 func ParseFlags(cmd *cobra.Command, args []string) {
 	f_arch, _ := cmd.Flags().GetString("arch")
 	switch strings.ToLower(f_arch) {
-	case "386", "x86", "i386", "i686":
-		f_arch = "386"
 	case "amd64", "x64", "x86_64":
 		f_arch = "amd64"
-	case "arm", "aarch":
-		f_arch = "arm"
 	case "arm64", "aarch64":
 		f_arch = "arm64"
 	case "all", "noarch", "any":
@@ -105,7 +101,7 @@ func Run(cmd *cobra.Command, args []string) {
 	}
 
 	// build binary
-	var archs = []string{"386", "amd64", "arm", "arm64"}
+	var archs = []string{"amd64", "arm64"}
 	if arch := os.Getenv("GOARCH"); arch != "" {
 		archs = []string{arch}
 	}
@@ -180,16 +176,9 @@ fi
 `))
 
 	rpm.AddPostin(EnvReplace(`
-# 按用户态架构取二进制，不能看内核：Pi 4 上的 32 位系统默认跑 64 位内核
+# 二进制为纯静态，按内核架构取：32 位系统跑 64 位内核时（如 Pi 4）也用 64 位版本；rpm 的叫法即 uname -m
 arch="${{PkgArch}}"
-if [ "$arch" = "noarch" ]; then
-    bits="$(getconf LONG_BIT)"
-    case "$(uname -m)" in
-        x86_64|i?86)           [ "$bits" = 64 ] && arch=x86_64 || arch=i386 ;;
-        aarch64|armv7l|armv8l) [ "$bits" = 64 ] && arch=aarch64 || arch=armv7hl ;;
-        *)                     arch="$(uname -m)" ;;
-    esac
-fi
+[ "$arch" = "noarch" ] && arch="$(uname -m)"
 if [ ! -e ${{BinFile}}.$arch ]; then
     echo "ERROR: unsupported architecture [$arch]"
     exit 1
@@ -369,12 +358,8 @@ func EnvReplace(origin string) string {
 
 func RPMArch(arch string) string {
 	switch arch {
-	case "386":
-		return "i386"
 	case "amd64":
 		return "x86_64"
-	case "arm":
-		return "armv7hl"
 	case "arm64":
 		return "aarch64"
 	default:
